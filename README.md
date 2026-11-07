@@ -49,7 +49,7 @@ The first release completes a daily loop: adaptive gym/home plan, workout loggin
 | Python | 3.12+ (this machine has 3.14.7); `pip` reachable on PyPI. |
 | Docker | Optional — only for Postgres. CLI 29.6.2 installed; the engine may be down. |
 
-Pinned toolchain: Python image `python:3.12-slim`, Postgres `postgres:16`, Gradle 8.11.1 (wrapper, committed), JDK 21, Android compile/target SDK 35 with SDK platform `android-36` installed. Kotlin/AGP/Compose versions are pinned in `android/gradle/libs.versions.toml`.
+Pinned toolchain: Python image `python:3.12-slim`, Postgres `postgres:16`, Gradle 8.11.1 (wrapper jar tracked in git once A1 lands), JDK 21, Android compile/target SDK 35 with SDK platform `android-36` installed. Kotlin/AGP/Compose versions are pinned in `android/gradle/libs.versions.toml`.
 
 ## 10-minute setup
 
@@ -78,7 +78,7 @@ cd android
 .\gradlew.bat :app:installDebug   # optional, needs a device or emulator
 ```
 
-`android/local.properties` (gitignored) needs `sdk.dir=D:\\Dev\\AndroidSdk`. The Gradle wrapper is already committed; regenerate it with `gradle wrapper` if it is ever lost — never hand-write the jar.
+`android/local.properties` (gitignored) needs `sdk.dir=D:\\Dev\\AndroidSdk`. The Gradle wrapper jar is tracked in git once the Android scaffold (A1) lands; regenerate it with `gradle wrapper` if lost — never hand-write the jar.
 
 ### Demo mode (default)
 
@@ -99,7 +99,7 @@ The `api` service in `docker-compose.yml` is commented out so the default path n
 
 - **Gradle fails on the JDK:** set `JAVA_HOME` to the JDK 21 path before `gradlew.bat`; JDK 17 is absent and JDK 25 is too new for this AGP.
 - **`SDK location not found`:** create `android/local.properties` with `sdk.dir=D:\\Dev\\AndroidSdk`; do not point at `AppData\Local\Android\Sdk`.
-- **`gradle-wrapper.jar` missing:** it is committed — restore it from git, or run `gradle wrapper` (Gradle 8.11.1/8.14 cached, works offline).
+- **`gradle-wrapper.jar` missing:** it is tracked in git once A1 lands — restore it from git, or run `gradle wrapper` (Gradle 8.11.1/8.14 cached, works offline); never hand-write the binary.
 - **`docker compose up` fails:** the Docker engine may be down on this machine; `docker compose config` and SQLite-mode pytest still work.
 - **`pip install` cannot reach packages:** PyPI was reachable at probe time; check network/VPN before blaming the lockfile.
 
