@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16
+    environment: [POSTGRES_USER=tapovya, POSTGRES_PASSWORD=tapovya, POSTGRES_DB=tapovya]
+    ports: ["5432:5432"]
+    volumes: ["tapovya_pg:/var/lib/postgresql/data"]
+
+volumes: { tapovya_pg: {} }
+
+# Optional: run the API alongside Postgres.
+# Left commented so pytest and demo mode work without Docker.
+#
+#  api:
+#    build: ./backend
+#    environment:
+#      - DATABASE_URL=postgresql+psycopg://tapovya:tapovya@db:5432/tapovya
+#      - TAPOVYA_DEV_TOKEN=dev-token-change-me
+#    ports: ["8000:8000"]
+#    depends_on: [db]

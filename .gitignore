@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# Runtime data (local media, SQLite dev DBs)
+backend/var/
+app/var/
+*.db
+
+# Environment / secrets
+.env
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+.kotlin/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Note: gradle/wrapper/gradle-wrapper.jar is intentionally tracked.
