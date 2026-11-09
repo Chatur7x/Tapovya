@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title description">
+  <title id="title">Tapovya — progress, practiced daily</title>
+  <desc id="description">A dark banner with the Tapovya name and four wellness tracks.</desc>
+  <rect width="1200" height="360" rx="28" fill="#090A0A"/>
+  <path d="M0 287C220 239 388 333 590 275S949 235 1200 294" fill="none" stroke="#C8F36A" stroke-opacity=".16" stroke-width="2"/>
+  <circle cx="1015" cy="106" r="105" fill="#C8F36A" opacity=".055"/>
+  <circle cx="1080" cy="291" r="155" fill="#F3F1E9" opacity=".025"/>
+  <text x="65" y="91" fill="#C8F36A" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="5">MOVE · NOURISH · EVOLVE</text>
+  <text x="62" y="188" fill="#F3F1E9" font-family="Arial,sans-serif" font-size="92" font-weight="800" letter-spacing="-6">Tapovya</text>
+  <text x="67" y="236" fill="#B9BDB4" font-family="Arial,sans-serif" font-size="25">One place to train, eat well, and see your progress.</text>
+  <g font-family="Arial,sans-serif" font-size="17" font-weight="700">
+    <rect x="67" y="277" width="142" height="40" rx="20" fill="#C8F36A"/><text x="93" y="303" fill="#090A0A">TRAINING</text>
+    <rect x="220" y="277" width="109" height="40" rx="20" fill="#20241D"/><text x="246" y="303" fill="#F3F1E9">FOOD</text>
+    <rect x="340" y="277" width="116" height="40" rx="20" fill="#20241D"/><text x="366" y="303" fill="#F3F1E9">SKIN</text>
+    <rect x="467" y="277" width="112" height="40" rx="20" fill="#20241D"/><text x="495" y="303" fill="#F3F1E9">HAIR</text>
+  </g>
+  <g transform="translate(921 68)">
+    <path d="M84 0C107 27 120 51 112 78C107 98 93 107 72 118C78 93 91 76 93 56C84 78 65 84 55 99C45 73 56 52 74 34C84 23 88 13 84 0Z" fill="#C8F36A"/>
+    <circle cx="79" cy="132" r="17" fill="#F3F1E9"/>
+    <path d="M52 124C52 161 70 166 78 166C91 166 107 155 113 124C114 170 101 185 84 196C78 219 53 238 37 257C46 228 65 210 69 193C52 180 45 161 52 124Z" fill="#F3F1E9"/>
+    <path d="M44 135C18 116 2 105 0 78C25 89 42 99 44 135Z" fill="#C8F36A"/>
+    <path d="M113 142C140 120 157 115 162 91C135 98 118 113 113 142Z" fill="#FF826D"/>
+  </g>
+</svg>

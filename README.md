@@ -1,113 +1,106 @@
-# Tapovya
+<p align="center">
+  <img src="design/brand/readme-hero.svg" alt="Tapovya — move, nourish, evolve" width="100%" />
+</p>
 
-**Status:** Milestone 1 in progress — documentation complete, source under construction  
-**Working tagline:** Your daily path to progress  
-**Last updated:** 2026-11-07
+<p align="center">
+  <a href="https://github.com/Chatur7x/Tapovya/releases"><img alt="Android preview" src="https://img.shields.io/badge/Android-preview-C8F36A?style=for-the-badge&labelColor=090A0A" /></a>
+  <img alt="Kotlin and Jetpack Compose" src="https://img.shields.io/badge/Kotlin-Compose-F3F1E9?style=for-the-badge&labelColor=090A0A" />
+  <img alt="Local first" src="https://img.shields.io/badge/local-first-FF826D?style=for-the-badge&labelColor=090A0A" />
+</p>
 
-Tapovya is an AI-guided Android app for training, food, skin, hair, and product decisions. A single coach presents a daily plan while specialist agents process confirmed logs, images, and preferences. The app distinguishes measured, user-confirmed, and estimated information.
+<p align="center"><strong>Train. Eat. Understand.</strong><br />A personal wellness companion built around honest evidence and daily practice.</p>
 
-## Start here
+Tapovya brings training, food, product ingredients, and skin and hair progress into one Android app. You can start in a fully offline demo without an account or server. An optional FastAPI backend supports accounts and basic sync, but cloud AI, retailer feeds, and billing are disabled in this preview.
 
-1. [Product brief](docs/01-product-brief.md) — audience, value, scope, and success criteria.
-2. [Features and user journeys](docs/02-features-and-journeys.md) — screens, flows, and acceptance criteria.
-3. [Android and backend architecture](docs/03-architecture-and-stack.md) — technology choices and system boundaries.
-4. [AI agents](docs/04-ai-agents.md) — responsibilities, tools, contracts, and quality controls.
-5. [Data and privacy](docs/05-data-privacy-and-safety.md) — records, permissions, retention, and health boundaries.
-6. [Roadmap](docs/06-roadmap.md) — milestones, dependencies, and launch gates.
-7. [Research and naming](docs/07-research-and-naming.md) — competitor lessons, sources, and trademark status.
-8. [Decisions and open questions](docs/08-decisions.md) — choices made and launch inputs still needed.
-9. [Implementation contracts](docs/09-implementation-contracts.md) — repository, API, offline and agent trace contracts.
-10. [Quality and launch](docs/10-quality-and-launch.md) — tests, model evaluation and release gates.
-11. [UI and UX design system](docs/11-ui-ux-design-system.md) — Heka-inspired visual direction, screens, states and Compose implementation.
-12. [Motion and animation](docs/12-motion-and-animation.md) — timing, screen transitions, camera feedback, accessibility and performance.
-13. **[Milestone 1 spec](docs/13-milestone-1-spec.md)** — the vertical slice: API subset, task list, tests, acceptance gate.
-14. **[Milestone 1 decisions](docs/14-milestone-1-decisions.md)** — D1–D20, recorded deviations, toolchain facts, demo-vs-API mode.
+> [!IMPORTANT]
+> This is an **early Android preview**, not a medical device or a production SaaS service. Camera estimates and simulated meal analysis need your review. Cross-device edits and photo recovery are incomplete. Read [Current limitations](#current-limitations) before connecting a real account.
 
-Open `design/prototype.html` in a browser for a clickable mobile design preview.
+## Get the app
 
-## Product principle
+Download the latest APK from [GitHub Releases](https://github.com/Chatur7x/Tapovya/releases). Install it on Android 8.0 or later and choose **Explore in demo mode** for synthetic sample data, or **Start fresh** for your own local records. Android may ask you to allow installation from your browser or file manager.
 
-**Capture → confirm → calculate → suggest → review.** AI can recognize and explain; trusted code calculates totals and enforces hard constraints. The user can correct any AI estimate.
+The release APK is signed with a dedicated project key and is separate from developer debug installs. If you previously installed a debug build of Tapovya, Android will require you to uninstall that build before installing the release APK. Back up any local data first; uninstalling clears it.
 
-## Release strategy
+## What you can do today
 
-The first release completes a daily loop: adaptive gym/home plan, workout logging, meal photo with confirmation, guided skin/hair photos, and weekly coach review. Product discovery and live camera rep counting follow after accuracy and usability tests.
+| Journey | In the Android preview | What to keep in mind |
+|---|---|---|
+| **Train** | Plan and log gym, home, calisthenics, and martial arts sessions; timers, sets, reps, effort, and energy ranges | Camera rep counting supports squats, push-ups, and bicep curls; physical-device accuracy still needs calibration |
+| **Eat** | Log meals manually or submit a photo for a review-and-confirm flow | Offline photo analysis is clearly marked **simulated**; nutrition and portions are estimates |
+| **Choose products** | Scan a barcode or ingredient label and inspect ingredient notes | Retailer stock, prices, and shopping recommendations are not connected |
+| **Track skin & hair** | Keep a local photo journal and compare entries | Photos do not yet restore to another phone |
+| **See progress** | Review trends across your own logs and a weekly summary | Insights depend on what you record; they are not diagnoses |
+| **Ask the coach** | Chat with guidance labeled as your data, general guidance, or an estimate | Hosted AI is disabled by default |
 
-## Build status
+The design uses a charcoal canvas, lime action color, restrained coral accents, and a new living mark: a person in motion growing through four organic forms. [View the brand assets](design/brand/README.md).
 
-- Documentation (`docs/01`–`14`, `design/prototype.html`): **complete**.
-- Milestone 1 scaffolding (`docker-compose.yml`, `.gitignore`, `backend/Dockerfile`, `backend/.env.example`, this README): **complete**; `docker compose config` validated.
-- Backend (`backend/app`, Alembic, tests) and Android (`android/`) source: **in progress by concurrent tasks**.
-- Test suites, `assembleDebug` and acceptance gates G1–G8: **pending** — nothing here claims a pass yet.
+## Build from source
 
-## Prerequisites
+### Android app
 
-| Tool | Requirement on this machine |
-|---|---|
-| JDK | **21** — install path `C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot`. JDK 17 is *not* installed and Temurin 25 is the ambient `JAVA_HOME`, so it must be overridden for Gradle. |
-| Android SDK | `D:\Dev\AndroidSdk` (platforms `android-36`, build-tools 34/35/36, licences accepted). The `%LOCALAPPDATA%\Android\Sdk` junction is dead. |
-| Python | 3.12+ (this machine has 3.14.7); `pip` reachable on PyPI. |
-| Docker | Optional — only for Postgres. CLI 29.6.2 installed; the engine may be down. |
+You need Android Studio with Android SDK 35 and a full JDK 17 or newer. JDK 21 is used for the verified Windows build.
 
-Pinned toolchain: Python image `python:3.12-slim`, Postgres `postgres:16`, Gradle 8.11.1 (wrapper jar tracked in git once A1 lands), JDK 21, Android compile/target SDK 35 with SDK platform `android-36` installed. Kotlin/AGP/Compose versions are pinned in `android/gradle/libs.versions.toml`.
-
-## 10-minute setup
-
-### Backend
-
-```powershell
-cd backend
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-Copy-Item .env.example .env
-pytest -q
-uvicorn app.main:app --reload --port 8000
-python -m app.seed          # dev user, token = TAPOVYA_DEV_TOKEN
-```
-
-Local defaults use SQLite, so no Docker is needed. Health check: `curl http://localhost:8000/v1/health`.
-
-### Android
-
-```powershell
-$env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
+```bash
 cd android
-.\gradlew.bat :app:testDebugUnitTest
-.\gradlew.bat :app:assembleDebug
-.\gradlew.bat :app:installDebug   # optional, needs a device or emulator
+./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
-`android/local.properties` (gitignored) needs `sdk.dir=D:\\Dev\\AndroidSdk`. The Gradle wrapper jar is tracked in git once the Android scaffold (A1) lands; regenerate it with `gradle wrapper` if lost — never hand-write the jar.
+Open `android/` in Android Studio and press **Run**, or install `android/app/build/outputs/apk/debug/app-debug.apk`. The app works offline without the backend.
 
-### Demo mode (default)
+### Optional backend
 
-Leave `tapovya.apiBaseUrl` blank (or set `tapovya.demoMode=true`) in `local.properties`. The app then runs entirely on-device: no backend, no keys, no network. Plan, meal analysis, care quality and the weekly review are deterministic and Room is the source of truth. A persistent `DEMO` chip marks the mode. To use the API instead, set `tapovya.apiBaseUrl=http://10.0.2.2:8000` and `tapovya.apiToken=<TAPOVYA_DEV_TOKEN>`; see `docs/14`.
+You need Python 3.12 or newer. SQLite is the simplest local path.
 
-### Postgres via Docker (optional)
-
-```powershell
-docker compose config      # validates the file; engine not required
-docker compose up -d db
-$env:DATABASE_URL="postgresql+psycopg://tapovya:tapovya@localhost:5432/tapovya"
-cd backend; .\.venv\Scripts\alembic upgrade head
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt -r requirements-dev.txt
+alembic upgrade head
+uvicorn app.main:app --reload --port 8000
 ```
 
-The `api` service in `docker-compose.yml` is commented out so the default path never needs Docker.
+The API docs are at `http://localhost:8000/docs`. For PostgreSQL with Compose, create a repository-root `.env` containing `TAPOVYA_DB_PASSWORD=<a strong random password>`, then run `docker compose up -d db api`. Docker deployment has not yet been verified on the target server; see [the deployment handoff](deploy/README.md).
 
-## Troubleshooting
+In the app, use **Settings → Sync with your server**. The Android emulator reaches a host backend at `http://10.0.2.2:8000`; physical devices need a reachable server URL. Remote production servers require HTTPS. Never put API keys in the APK.
 
-- **Gradle fails on the JDK:** set `JAVA_HOME` to the JDK 21 path before `gradlew.bat`; JDK 17 is absent and JDK 25 is too new for this AGP.
-- **`SDK location not found`:** create `android/local.properties` with `sdk.dir=D:\\Dev\\AndroidSdk`; do not point at `AppData\Local\Android\Sdk`.
-- **`gradle-wrapper.jar` missing:** it is tracked in git once A1 lands — restore it from git, or run `gradle wrapper` (Gradle 8.11.1/8.14 cached, works offline); never hand-write the binary.
-- **`docker compose up` fails:** the Docker engine may be down on this machine; `docker compose config` and SQLite-mode pytest still work.
-- **`pip install` cannot reach packages:** PyPI was reachable at probe time; check network/VPN before blaming the lockfile.
+### Project layout
 
-## Known limitations
+```text
+android/       Native Kotlin, Jetpack Compose, Room, CameraX, ML Kit
+backend/       FastAPI, SQLAlchemy, Alembic, optional sync and AI adapters
+design/        Brand assets and UI prototype
+docs/          Product, design, architecture, privacy, audits, implementation
+deploy/        Own-server deployment handoff
+```
 
-- No AI provider, no keys: analysis is a deterministic stub (`stub-analyzer-v1`) over fixture foods.
-- No real authentication — a single seeded dev bearer token; API mode is dev-only.
-- Media stored unencrypted on local disk without signed URLs.
-- CameraX, left/right/scalp guided capture and rep counting are deferred.
-- Fixture food catalogue is indicative, not a market catalogue.
-- Android verification is `not_run` until the build is integrated; see `docs/13` §12–13.
+## How it works
+
+```mermaid
+flowchart LR
+    A[Android app] --> B[Room local data]
+    A --> C[On-device camera and ML Kit]
+    A -. Optional HTTPS sync .-> D[FastAPI]
+    D --> E[(PostgreSQL or SQLite)]
+    D -. Disabled by default .-> F[Image-capable AI provider]
+    D -. Disabled by default .-> G[Product data provider]
+```
+
+Local records and consent are the default. The app labels simulated analysis; connected photo analysis sends an image to a configured model only after cloud consent. Authentication tokens are stored through Android Keystore encryption. [Privacy and data handling](docs/05-data-privacy-and-safety.md) · [Architecture](docs/03-architecture-and-stack.md) · [Implementation contracts](docs/09-implementation-contracts.md).
+
+## Quality and current limitations
+
+The last local verification passed **46 Android unit tests**, debug and release Android lint, **56 backend tests**, and Ruff. The debug app launched on a Pixel 8a; an emulator covered onboarding, navigation, workout and meal flows, and a basic sync round trip. The signed release APK passed signature and package checks. See the [deep audit](docs/17-deep-audit-2026-11-08.md) for evidence and unresolved risks.
+
+- Sync does not yet resolve competing edits to the same record across devices, and full history pulls are not paginated.
+- Journal photos stay on the original device. Account recovery and email verification are not implemented.
+- Camera rep accuracy, barcode/OCR behavior, accessibility, and the production server need broader physical-device verification.
+- Live retailer recommendations, hosted AI quality, Health Connect, payments, and public SaaS operations are not available in this preview.
+
+**Use the offline demo to explore the experience.** It seeds synthetic data and does not require signup. The project is under active development; [implementation status](IMPLEMENTATION_STATUS.md) is the source of truth for what runs today.
+
+## Documentation and credits
+
+[Feature journeys](docs/02-features-and-journeys.md) · [AI agents](docs/04-ai-agents.md) · [UI system](docs/11-ui-ux-design-system.md) · [Motion](docs/12-motion-and-animation.md) · [Roadmap](docs/06-roadmap.md)
+
+Chakra Petch, Geist, and Geist Mono are bundled under the SIL Open Font License. See [third-party notices](LICENSE-NOTICES.md). Tapovya offers general wellness guidance, not medical advice.

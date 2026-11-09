@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Tapovya" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/tapovya_background</item>
+        <item name="android:statusBarColor">@color/tapovya_background</item>
+        <item name="android:navigationBarColor">@color/tapovya_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

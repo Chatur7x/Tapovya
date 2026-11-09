@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tapovya</string>
+    <string name="wordmark">TAPOVYA</string>
+    <string name="tagline">Train. Eat. Understand.</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_train">Train</string>
+    <string name="nav_food">Food</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_coach">Coach</string>
+    <string name="camera_permission_rationale">The camera is used only when you open a capture screen (meal, product label, skin &amp; hair, workout form). Photos stay on your device unless you separately enable cloud analysis.</string>
+    <string name="notification_permission_rationale">Reminders (skin &amp; hair journal, workout nudges) are local only and can be turned off anytime in Settings.</string>
+    <string name="cd_capture_shutter">Take photo</string>
+    <string name="cd_switch_camera">Switch camera</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_more">More options</string>
+</resources>

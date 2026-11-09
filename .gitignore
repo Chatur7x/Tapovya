@@ -12,6 +12,7 @@ app/var/
 
 # Environment / secrets
 .env
+.release/
 
 # Android
 android/.gradle/
@@ -29,3 +30,6 @@ android/local.properties
 Thumbs.db
 
 # Note: gradle/wrapper/gradle-wrapper.jar is intentionally tracked.
+
+# Preserved superseded scaffold
+archive/
