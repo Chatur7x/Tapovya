@@ -175,7 +175,7 @@ fun SettingsScreen() {
         TapCard {
             Column {
                 TapSecondaryButton(
-                    "Export everything (JSON)",
+                    "Export records (JSON)",
                     onClick = {
                         scope.launch {
                             val path = vm.exportAll()
@@ -194,6 +194,7 @@ fun SettingsScreen() {
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                QuietNote("The JSON includes your record details. Photo files remain on this device.")
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Delete all local data",
@@ -211,7 +212,8 @@ fun SettingsScreen() {
         SectionHeader("About")
         TapCard {
             Column {
-                Text("Tapovya 1.0.0", style = MaterialTheme.typography.titleSmall)
+                Text("Tapovya ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}",
+                    style = MaterialTheme.typography.titleSmall)
                 QuietNote(
                     "Estimates are estimates: nutrition, energy, and photo comparisons are approximations, " +
                         "never measurements. Nothing here is medical advice — see a professional for diagnosis or treatment.",

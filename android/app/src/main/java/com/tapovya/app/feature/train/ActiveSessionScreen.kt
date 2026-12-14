@@ -73,6 +73,7 @@ fun ActiveSessionScreen(sessionId: String, onFinished: () -> Unit) {
         factory = ActiveSessionViewModel.factory(repo, sessionId),
     )
     val state by vm.state.collectAsState()
+    var confirmAbandon by remember { androidx.compose.runtime.mutableStateOf(false) }
 
     // Elapsed timer (immediate feedback, no drift)
     LaunchedEffect(Unit) {
@@ -128,21 +129,29 @@ fun ActiveSessionScreen(sessionId: String, onFinished: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         TapPrimaryButton(
             "Finish session",
-            onClick = { vm.finish { onFinished() } },
+            onClick = vm::finish,
+            enabled = !state.finishing,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
         TapSecondaryButton(
             "Abandon",
-            onClick = { vm.abandon { onFinished() } },
+            onClick = { confirmAbandon = true },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(24.dp))
     }
 
     if (state.showSummary) {
-        SessionSummaryDialog(state = state, onDismiss = { vm.dismissSummary() })
+        SessionSummaryDialog(state = state, onDismiss = { vm.dismissSummary(); onFinished() })
     }
+    if (confirmAbandon) AlertDialog(
+        onDismissRequest = { confirmAbandon = false },
+        title = { Text("Abandon session?") },
+        text = { Text("The session and any sets already logged will remain in your history as abandoned.") },
+        confirmButton = { TextButton(onClick = { confirmAbandon = false; vm.abandon(onFinished) }) { Text("Abandon") } },
+        dismissButton = { TextButton(onClick = { confirmAbandon = false }) { Text("Keep training") } },
+    )
 }
 
 @Composable
@@ -306,6 +315,7 @@ class ActiveSessionViewModel(private val repo: AppRepository, private val sessio
         val sets: List<SetLog> = emptyList(),
         val showSummary: Boolean = false,
         val summary: Summary? = null,
+        val finishing: Boolean = false,
     ) {
         data class Summary(
             val durationMin: Double,
@@ -429,12 +439,14 @@ class ActiveSessionViewModel(private val repo: AppRepository, private val sessio
 
     private var restJob: Job? = null
 
-    fun finish(onDone: () -> Unit) {
+    fun finish() {
+        if (_state.value.finishing || session?.status != "active") return
+        _state.value = _state.value.copy(finishing = true)
         viewModelScope.launch {
             val s = session ?: return@launch
             val sets = _state.value.sets
             val mets = sets.map { Catalog.exerciseById(it.exerciseId)?.met ?: 5.0 }
-            val weight = 70.0 // profile weight if available; estimate label always applies
+            val weight = repo.profileWeightKg()?.takeIf { it > 0 } ?: 70.0
             val finished = s.copy(
                 endedAtEpochMs = System.currentTimeMillis(),
                 status = "completed",

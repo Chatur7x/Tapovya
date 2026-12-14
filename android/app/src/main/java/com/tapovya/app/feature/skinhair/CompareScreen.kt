@@ -17,11 +17,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -67,6 +69,7 @@ fun CompareScreen(journalType: String, onBack: () -> Unit) {
     val repo = koinInject<AppRepository>()
     val vm: CompareViewModel = viewModel(factory = CompareViewModel.factory(repo, journalType))
     val state by vm.state.collectAsState()
+    val photos = state.entries.filter { it.photoUri != null }
 
     TopBarScaffold(title = if (journalType == "skin") "Compare skin" else "Compare hair", onBack = onBack) {
         Column(
@@ -75,12 +78,13 @@ fun CompareScreen(journalType: String, onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
-            if (state.entries.size < 2) {
+            if (photos.size < 2) {
                 QuietNote("Need at least two entries with photos to compare. Text-only entries appear below.")
             } else {
                 var sliderPos by remember { mutableFloatStateOf(0.5f) }
-                val first = state.entries.last()   // oldest
-                val last = state.entries.first()   // newest
+                var earlierIndex by remember(photos.size) { mutableIntStateOf(photos.lastIndex) }
+                val first = photos[earlierIndex]
+                val last = photos.first()
 
                 Column {
                     Text(
@@ -88,6 +92,11 @@ fun CompareScreen(journalType: String, onBack: () -> Unit) {
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Row {
+                        TextButton(onClick = { earlierIndex-- }, enabled = earlierIndex > 1) { Text("Newer ›") }
+                        TextButton(onClick = { earlierIndex++ }, enabled = earlierIndex < photos.lastIndex) { Text("‹ Older") }
+                    }
+                    QuietNote("Earlier photo ${earlierIndex + 1} of ${photos.size} compared with your latest photo")
                     Spacer(Modifier.height(8.dp))
                     CompareSlider(
                         first = first,
@@ -244,7 +253,6 @@ class CompareViewModel(private val repo: AppRepository, journalType: String) : V
     init {
         viewModelScope.launch {
             val all = repo.allSkinHairEntries().filter { it.journalType == journalType }
-            val withPhotos = all.filter { it.photoUri != null }
             val count = all.size
             val spanDays = if (all.size > 1) {
                 ((all.maxOf { it.capturedAtEpochMs } - all.minOf { it.capturedAtEpochMs }) / 86_400_000L).toInt()
@@ -255,7 +263,7 @@ class CompareViewModel(private val repo: AppRepository, journalType: String) : V
                 if (noteCount > 0) append(", $noteCount with notes")
                 append(". Your own notes are the richest data here.")
             }
-            _state.value = UiState(entries = withPhotos.ifEmpty { all }, summary = summary)
+            _state.value = UiState(entries = all.sortedByDescending { it.capturedAtEpochMs }, summary = summary)
         }
     }
 

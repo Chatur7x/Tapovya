@@ -72,8 +72,8 @@ interface MealDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertItems(items: List<MealItemEntity>)
 
-    @Query("SELECT * FROM meals WHERE deleted = 0 ORDER BY loggedAt DESC LIMIT :limit")
-    fun mealsFlow(limit: Int = 100): Flow<List<MealEntity>>
+    @Query("SELECT * FROM meals WHERE deleted = 0 ORDER BY loggedAt DESC")
+    fun mealsFlow(): Flow<List<MealEntity>>
 
     @Query("SELECT * FROM meals WHERE loggedAt BETWEEN :from AND :to AND deleted = 0")
     suspend fun mealsBetween(from: Long, to: Long): List<MealEntity>
@@ -83,6 +83,9 @@ interface MealDao {
 
     @Query("SELECT * FROM meal_items WHERE mealId = :id")
     suspend fun itemsFor(id: String): List<MealItemEntity>
+
+    @Query("SELECT * FROM meal_items WHERE mealId IN (:ids)")
+    suspend fun itemsForMeals(ids: List<String>): List<MealItemEntity>
 
     @Query("SELECT id FROM meal_items WHERE id = :id")
     suspend fun itemId(id: String): String?
@@ -123,8 +126,8 @@ interface ProductDao {
     @Query("SELECT id FROM product_scans WHERE id = :id")
     suspend fun scanId(id: String): String?
 
-    @Query("SELECT * FROM product_scans WHERE deleted = 0 ORDER BY scannedAt DESC LIMIT :limit")
-    fun scansFlow(limit: Int = 50): Flow<List<ProductScanEntity>>
+    @Query("SELECT * FROM product_scans WHERE deleted = 0 ORDER BY scannedAt DESC")
+    fun scansFlow(): Flow<List<ProductScanEntity>>
 
     @Query("SELECT * FROM product_scans WHERE syncedAt = 0")
     suspend fun pendingScans(): List<ProductScanEntity>

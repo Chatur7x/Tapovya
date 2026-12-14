@@ -1,6 +1,7 @@
 package com.tapovya.app.core.data.repo
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.tapovya.app.core.data.Catalog
 import com.tapovya.app.core.data.db.CoachMessageEntity
 import com.tapovya.app.core.data.db.MealEntity
@@ -46,6 +47,7 @@ class AppRepository(
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     fun newId(): String = UUID.randomUUID().toString()
+    suspend fun profileWeightKg(): Double? = settings.snapshotProfile().weightKg
 
     // ------------------------------------------------------------ training
 
@@ -87,7 +89,11 @@ class AppRepository(
     // ------------------------------------------------------------ meals
 
     fun mealsFlow(): Flow<List<Meal>> = db.mealDao().mealsFlow().map { rows ->
-        rows.map { it.toDomain(itemsFor(it.id)) }
+        if (rows.isEmpty()) emptyList() else {
+            val itemsByMeal = rows.map { it.id }.chunked(500)
+                .flatMap { db.mealDao().itemsForMeals(it) }.groupBy { it.mealId }
+            rows.map { row -> row.toDomain(itemsByMeal[row.id].orEmpty().map { it.toDomain() }) }
+        }
     }
 
     private suspend fun itemsFor(mealId: String): List<MealItem> =
@@ -98,7 +104,7 @@ class AppRepository(
         return row.toDomain(itemsFor(id))
     }
 
-    suspend fun upsertMeal(m: Meal) {
+    suspend fun upsertMeal(m: Meal) = db.withTransaction {
         db.mealDao().upsertMeal(
             MealEntity(m.id, m.loggedAtEpochMs, m.mealType, m.status, m.source, m.photoUri, m.notes, false, 0),
         )
@@ -110,7 +116,21 @@ class AppRepository(
     suspend fun upsertItems(items: List<MealItem>) =
         db.mealDao().upsertItems(items.map { it.toEntity() })
 
-    suspend fun deleteMeal(id: String) = db.mealDao().softDeleteMeal(id)
+    suspend fun deleteMeal(id: String) {
+        val photo = db.mealDao().mealById(id)?.photoUri
+        db.mealDao().softDeleteMeal(id)
+        photo?.let(::deleteLocalPhoto)
+    }
+
+    suspend fun replaceMeal(oldId: String, corrected: Meal) = db.withTransaction {
+        require(corrected.id != oldId && corrected.items.isNotEmpty())
+        db.mealDao().softDeleteMeal(oldId)
+        db.mealDao().upsertMeal(
+            MealEntity(corrected.id, corrected.loggedAtEpochMs, corrected.mealType,
+                "confirmed", corrected.source, corrected.photoUri, corrected.notes, false, 0),
+        )
+        db.mealDao().upsertItems(corrected.items.map { it.toEntity() })
+    }
 
     suspend fun mealsOn(date: LocalDate): List<Meal> {
         val zone = ZoneId.systemDefault()
@@ -133,6 +153,8 @@ class AppRepository(
         ),
     )
 
+    suspend fun deleteScan(id: String) = db.productDao().softDelete(id)
+
     // ------------------------------------------------------------ skin & hair
 
     fun skinHairEntriesFlow(): Flow<List<SkinHairEntry>> =
@@ -152,10 +174,8 @@ class AppRepository(
     suspend fun deleteEntry(id: String) {
         val row = db.skinHairDao().entryById(id)
         // Photos are device-local: deleting an entry deletes its local photo file too.
-        row?.photoUri?.let { uri ->
-            runCatching { File(uri.removePrefix("file://")).delete() }
-        }
         db.skinHairDao().softDelete(id)
+        row?.photoUri?.let(::deleteLocalPhoto)
     }
 
     suspend fun allSkinHairEntries(): List<SkinHairEntry> =
@@ -180,6 +200,12 @@ class AppRepository(
     fun newPhotoFile(purpose: String): File {
         val dir = File(context.filesDir, "photos/$purpose").apply { mkdirs() }
         return File(dir, "${UUID.randomUUID()}.jpg")
+    }
+
+    private fun deleteLocalPhoto(uri: String) {
+        val photosRoot = File(context.filesDir, "photos").canonicalFile
+        val photo = File(uri.removePrefix("file://")).canonicalFile
+        if (photo.path.startsWith(photosRoot.path + File.separator)) photo.delete()
     }
 
     // ------------------------------------------------------------ export / wipe
@@ -258,14 +284,14 @@ class AppRepository(
     }
 
     suspend fun wipeAllLocalData() {
-        val photos = File(context.filesDir, "photos")
-        photos.deleteRecursively()
-        db.runInTransaction {
+        db.withTransaction {
             db.wipeDao().run {
                 sessions(); sets(); observations(); meals(); mealItems(); scans(); skinhair(); coach()
             }
         }
         settings.wipeEverything()
+        File(context.filesDir, "photos").deleteRecursively()
+        File(context.filesDir, "exports").deleteRecursively()
     }
 
     // ------------------------------------------------------------ demo seed

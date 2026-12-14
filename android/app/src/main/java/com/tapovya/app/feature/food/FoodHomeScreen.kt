@@ -128,7 +128,7 @@ fun FoodHomeScreen(
                 item { QuietNote("Nothing logged yet. Snap a photo or add manually — both take under a minute.") }
             } else {
                 items(state.recentMeals, key = { it.id }) { meal ->
-                    MealCard(meal)
+                    MealCard(meal, onClick = { onOpenMeal(meal.id) })
                 }
             }
         }
@@ -138,13 +138,13 @@ fun FoodHomeScreen(
 private fun Modifier.clickableRow(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)
 
 @Composable
-private fun MealCard(meal: Meal) {
-    TapCard {
+private fun MealCard(meal: Meal, onClick: () -> Unit) {
+    TapCard(modifier = Modifier.clickable(onClick = onClick)) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     Instant.ofEpochMilli(meal.loggedAtEpochMs).atZone(ZoneId.systemDefault())
-                        .format(DateTimeFormatter.ofPattern("HH:mm")) + " • " +
+                        .format(DateTimeFormatter.ofPattern("MMM d, HH:mm")) + " • " +
                         meal.mealType.replaceFirstChar { it.uppercase() },
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
@@ -197,12 +197,15 @@ class FoodViewModel(private val repo: AppRepository, private val coach: CoachSer
     val state: StateFlow<UiState> = _state
 
     init {
-        viewModelScope.launch { repo.mealsFlow().collect { refresh() } }
+        viewModelScope.launch { repo.mealsFlow().collect { refresh(it) } }
     }
 
-    suspend fun refresh() {
+    private fun refresh(allMeals: List<Meal>) {
         val today = java.time.LocalDate.now()
-        val meals = repo.mealsOn(today).filter { it.status == "confirmed" }
+        val meals = allMeals.filter {
+            it.status == "confirmed" && Instant.ofEpochMilli(it.loggedAtEpochMs)
+                .atZone(ZoneId.systemDefault()).toLocalDate() == today
+        }
         val totals = meals.flatMap { it.items }.fold(NutritionMath.Totals(0.0, 0.0, 0.0, 0.0)) { acc, i ->
             acc + NutritionMath.Totals(i.kcal, i.proteinG, i.carbsG, i.fatG)
         }
@@ -211,7 +214,7 @@ class FoodViewModel(private val repo: AppRepository, private val coach: CoachSer
             todayProtein = totals.proteinG,
             todayCarbs = totals.carbsG,
             todayFat = totals.fatG,
-            recentMeals = repo.mealsOn(today).asReversed(),
+            recentMeals = allMeals,
             dailyNotes = NutritionMath.dailyKcalNotes(totals.kcal),
         )
     }

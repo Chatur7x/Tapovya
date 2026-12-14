@@ -1,10 +1,11 @@
-# Tapovya — verified scope and limits (2026-11-08)
+# Tapovya — verified scope and limits (2026-12-14)
 
 ## Verified locally
 
 - FastAPI: 56 tests pass; Alembic upgrades the existing SQLite database through `0003_auth_attempts`.
 - Auth: live API check confirmed two simultaneous logins and independent logout.
 - Android: debug APK builds; 46 unit tests pass. Novaro_QA emulator reached fresh and demo onboarding, Today, Train, Food, Progress, Coach, account connection, and sync. A workout uploaded to the backend. The updated debug APK installed and opened on a Pixel 8a running Android 17. All six packaged ARM64 libraries have 16 KB LOAD alignment and APK zip alignment passes.
+- On Pixel 8a running Android 17, the December debug build installed in place. Offline demo onboarding, a meal correction with immediate daily-total refresh, product ingredient notes and history, workout set history, and skin-journal add/delete and comparison were exercised. The local app now includes meal, workout, and product detail/history screens, all-record lists, and user-supplied unlisted-food entry. Android unit tests, debug build, and lint passed. The unlisted-food form compiled and installed but has not yet been manually exercised on-device.
 
 ## Capabilities with limits
 
@@ -17,7 +18,7 @@
 | Sync | Authenticated upload works. New server records are imported into Room. An emulator check restored a backend-created workout and displayed it in Train history. Existing record updates, session deletion, and photo recovery remain incomplete; meal/product/journal tombstones now propagate. |
 | Health Connect | Consent placeholder only; integration is pending. |
 | SaaS | Backend accounts, per-device token sessions, export/delete, and cloud endpoints exist. Hosting, billing, email verification, password reset, production edge controls, and operations are pending. A Compose deployment handoff exists, but no server is ready. |
-| Release | Debug APK only. No signing key or production deployment configured. |
+| Release | A signed GitHub preview.1 APK exists. The newer December changes are currently installed only as a debug build on the Pixel and are not yet in a release. Production deployment is unconfigured. |
 
 ## Next engineering steps
 

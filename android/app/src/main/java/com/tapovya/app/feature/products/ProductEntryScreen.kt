@@ -57,6 +57,7 @@ import org.koin.compose.koinInject
 fun ProductEntryScreen(
     onResult: (String) -> Unit,
     onBack: () -> Unit,
+    onHistory: () -> Unit,
 ) {
     val vm = org.koin.androidx.compose.koinViewModel<ProductEntryViewModel>()
     val state by vm.state.collectAsState()
@@ -69,6 +70,8 @@ fun ProductEntryScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
+            TapSecondaryButton("Saved scans", onClick = onHistory, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
             when (state.mode) {
                 ProductEntryViewModel.Mode.BARCODE -> BarcodeScanner(
                     onDetected = { code -> vm.setBarcode(code) },

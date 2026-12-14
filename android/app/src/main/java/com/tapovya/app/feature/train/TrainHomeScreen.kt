@@ -55,6 +55,7 @@ import java.time.format.DateTimeFormatter
 fun TrainHomeScreen(
     onStartSession: (String) -> Unit,
     onLibrary: () -> Unit,
+    onOpenSession: (String) -> Unit,
 ) {
     val settings = koinInject<SettingsStore>()
     val repo = koinInject<AppRepository>()
@@ -156,7 +157,7 @@ fun TrainHomeScreen(
                 }
             } else {
                 items(state.history, key = { it.id }) { s ->
-                    SessionRow(s)
+                    SessionRow(s, onClick = { onOpenSession(s.id) })
                 }
             }
         }
@@ -164,8 +165,8 @@ fun TrainHomeScreen(
 }
 
 @Composable
-private fun SessionRow(s: TrainingSession) {
-    TapCard {
+private fun SessionRow(s: TrainingSession, onClick: () -> Unit) {
+    TapCard(modifier = Modifier.clickable(onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(s.title, style = MaterialTheme.typography.titleSmall)
@@ -208,7 +209,7 @@ class TrainViewModel(
     val state: StateFlow<UiState> = _state
 
     init {
-        viewModelScope.launch { refresh() }
+        viewModelScope.launch { repo.sessionsFlow().collect { refresh() } }
     }
 
     fun setMode(mode: String) {
@@ -222,7 +223,7 @@ class TrainViewModel(
         val goal = prefs.goals.firstOrNull() ?: "general_wellness"
         val templates = Catalog.templates.filter { it.mode == mode }
         val recommended = templates.sortedBy { if (it.goal == goal) 0 else 1 }.firstOrNull()
-        val history = repo.sessionsSince(0).take(20)
+        val history = repo.sessionsSince(0)
         _state.value = _state.value.copy(
             recommendedTemplate = recommended,
             history = history,

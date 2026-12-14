@@ -42,12 +42,14 @@ import com.tapovya.app.core.data.prefs.SettingsStore
 import com.tapovya.app.feature.coach.CoachScreen
 import com.tapovya.app.feature.food.FoodHomeScreen
 import com.tapovya.app.feature.food.ManualMealScreen
+import com.tapovya.app.feature.food.MealDetailScreen
 import com.tapovya.app.feature.food.MealCaptureScreen
 import com.tapovya.app.feature.food.MealReviewScreen
 import com.tapovya.app.feature.food.SuggestionsScreen
 import com.tapovya.app.feature.onboarding.OnboardingScreen
 import com.tapovya.app.feature.onboarding.WelcomeScreen
 import com.tapovya.app.feature.products.ProductEntryScreen
+import com.tapovya.app.feature.products.ProductHistoryScreen
 import com.tapovya.app.feature.products.ProductResultScreen
 import com.tapovya.app.feature.progress.ProgressScreen
 import com.tapovya.app.feature.settings.SettingsScreen
@@ -58,6 +60,7 @@ import com.tapovya.app.feature.today.TodayScreen
 import com.tapovya.app.feature.train.ActiveSessionScreen
 import com.tapovya.app.feature.train.ExerciseLibraryScreen
 import com.tapovya.app.feature.train.TrainHomeScreen
+import com.tapovya.app.feature.train.SessionDetailScreen
 import org.koin.compose.koinInject
 
 class MainActivity : ComponentActivity() {
@@ -78,13 +81,17 @@ object Routes {
     const val TODAY = "today"
     const val TRAIN = "train"
     const val TRAIN_ACTIVE = "train/active/{sessionId}"
+    const val TRAIN_DETAIL = "train/detail/{sessionId}"
     const val TRAIN_LIBRARY = "train/library"
     const val FOOD = "food"
     const val FOOD_CAPTURE = "food/capture"
     const val FOOD_REVIEW = "food/review/{photoPath}"
     const val FOOD_MANUAL = "food/manual"
+    const val FOOD_MANUAL_EDIT = "food/manual/{mealId}"
+    const val FOOD_DETAIL = "food/meal/{mealId}"
     const val FOOD_SUGGESTIONS = "food/suggestions"
     const val PRODUCTS_ENTRY = "products/entry"
+    const val PRODUCTS_HISTORY = "products/history"
     const val PRODUCTS_RESULT = "products/result/{scanId}"
     const val SKINHAIR = "skinhair"
     const val SKINHAIR_CAPTURE = "skinhair/capture/{type}"
@@ -94,7 +101,10 @@ object Routes {
     const val SETTINGS = "settings"
 
     fun trainActive(sessionId: String) = "train/active/$sessionId"
+    fun trainDetail(sessionId: String) = "train/detail/$sessionId"
     fun foodReview(photoPath: String) = "food/review/${android.net.Uri.encode(photoPath)}"
+    fun foodDetail(mealId: String) = "food/meal/$mealId"
+    fun foodEdit(mealId: String) = "food/manual/$mealId"
     fun productResult(scanId: String) = "products/result/$scanId"
     fun skinhairCapture(type: String) = "skinhair/capture/$type"
     fun skinhairCompare(type: String) = "skinhair/compare/$type"
@@ -188,12 +198,19 @@ private fun TapovyaRoot() {
                     TrainHomeScreen(
                         onStartSession = { id -> navController.navigate(Routes.trainActive(id)) },
                         onLibrary = { navController.navigate(Routes.TRAIN_LIBRARY) },
+                        onOpenSession = { id -> navController.navigate(Routes.trainDetail(id)) },
                     )
                 }
                 composable(Routes.TRAIN_ACTIVE) { entry ->
                     ActiveSessionScreen(
                         sessionId = entry.arguments?.getString("sessionId").orEmpty(),
                         onFinished = { navController.popBackStack() },
+                    )
+                }
+                composable(Routes.TRAIN_DETAIL) { entry ->
+                    SessionDetailScreen(
+                        sessionId = entry.arguments?.getString("sessionId").orEmpty(),
+                        onBack = { navController.popBackStack() },
                     )
                 }
                 composable(Routes.TRAIN_LIBRARY) {
@@ -205,7 +222,7 @@ private fun TapovyaRoot() {
                         onManual = { navController.navigate(Routes.FOOD_MANUAL) },
                         onSuggestions = { navController.navigate(Routes.FOOD_SUGGESTIONS) },
                         onScanProduct = { navController.navigate(Routes.PRODUCTS_ENTRY) },
-                        onOpenMeal = { /* meals are reviewed in place on this screen */ },
+                        onOpenMeal = { id -> navController.navigate(Routes.foodDetail(id)) },
                     )
                 }
                 composable(Routes.FOOD_CAPTURE) {
@@ -225,6 +242,20 @@ private fun TapovyaRoot() {
                 composable(Routes.FOOD_MANUAL) {
                     ManualMealScreen(onDone = { navController.popBackStack() })
                 }
+                composable(Routes.FOOD_DETAIL) { entry ->
+                    val id = entry.arguments?.getString("mealId").orEmpty()
+                    MealDetailScreen(
+                        mealId = id,
+                        onBack = { navController.popBackStack() },
+                        onEdit = { navController.navigate(Routes.foodEdit(id)) },
+                    )
+                }
+                composable(Routes.FOOD_MANUAL_EDIT) { entry ->
+                    ManualMealScreen(
+                        mealId = entry.arguments?.getString("mealId"),
+                        onDone = { navController.popBackStack(Routes.FOOD, inclusive = false) },
+                    )
+                }
                 composable(Routes.FOOD_SUGGESTIONS) {
                     SuggestionsScreen(onBack = { navController.popBackStack() })
                 }
@@ -232,6 +263,13 @@ private fun TapovyaRoot() {
                     ProductEntryScreen(
                         onResult = { scanId -> navController.navigate(Routes.productResult(scanId)) },
                         onBack = { navController.popBackStack() },
+                        onHistory = { navController.navigate(Routes.PRODUCTS_HISTORY) },
+                    )
+                }
+                composable(Routes.PRODUCTS_HISTORY) {
+                    ProductHistoryScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpen = { id -> navController.navigate(Routes.productResult(id)) },
                     )
                 }
                 composable(Routes.PRODUCTS_RESULT) { entry ->

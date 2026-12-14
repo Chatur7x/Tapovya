@@ -23,9 +23,14 @@ import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,6 +75,7 @@ fun SkinHairHomeScreen(
     val repo = koinInject<AppRepository>()
     val vm: SkinHairViewModel = viewModel(factory = SkinHairViewModel.factory(repo))
     val state by vm.entries.collectAsState()
+    var pendingDelete by remember { mutableStateOf<SkinHairEntry?>(null) }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Text("Skin & hair", style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(16.dp))
@@ -111,8 +117,8 @@ fun SkinHairHomeScreen(
                         QuietNote("No ${type} entries yet. A quick photo with consistent lighting works best.")
                     }
                 } else {
-                    items(entries.take(6), key = { it.id }) { entry ->
-                        EntryCard(entry, onDelete = { vm.delete(entry.id) })
+                    items(entries, key = { it.id }) { entry ->
+                        EntryCard(entry, onDelete = { pendingDelete = entry })
                     }
                 }
             }
@@ -124,6 +130,15 @@ fun SkinHairHomeScreen(
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+    pendingDelete?.let { entry ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("Delete ${entry.journalType} entry?") },
+            text = { Text("This entry and its photo will be removed from this device.") },
+            confirmButton = { TextButton(onClick = { vm.delete(entry.id); pendingDelete = null }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Keep") } },
+        )
     }
 }
 

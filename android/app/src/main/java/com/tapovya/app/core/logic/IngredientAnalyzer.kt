@@ -22,8 +22,8 @@ object IngredientAnalyzer {
 
     private val kb: Map<String, Entry> = listOf(
         Entry("Water", listOf("aqua", "eau"), "solvent"),
-        Entry("Wheat flour", listOf("maida", "atta", "refined wheat flour", "wheat flour", "enriched wheat flour"), "grain", allergen = "wheat_gluten", note = "Contains gluten (wheat)."),
-        Entry("Whole-wheat flour", listOf("whole wheat flour", "wholemeal flour"), "grain", allergen = "wheat_gluten"),
+        Entry("Wheat flour", listOf("maida", "refined wheat flour", "wheat flour", "enriched wheat flour"), "grain", allergen = "wheat_gluten", note = "Contains gluten (wheat)."),
+        Entry("Whole-wheat flour", listOf("atta", "whole wheat flour", "wholemeal flour"), "grain", allergen = "wheat_gluten"),
         Entry("Rice", listOf("rice flour", "brown rice flour"), "grain"),
         Entry("Sugar", listOf("sucrose", "cane sugar", "table sugar"), "sweetener", addedSugar = true),
         Entry("Glucose", listOf("dextrose", "glucose syrup", "corn glucose"), "sweetener", addedSugar = true),
@@ -161,8 +161,7 @@ object IngredientAnalyzer {
         val allergenHits = matched.mapNotNull { it.allergenGroup }
             .mapNotNull { allergenLabels[it] }.distinct().sorted()
         val addedSugars = matched.filter { it.isAddedSugar }.map { it.name }
-        val firstIsRefinedGrain = matched.firstOrNull()?.category == "grain" &&
-            !findings.firstOrNull()?.name.orEmpty().contains("whole", ignoreCase = true)
+        val firstIsRefinedGrain = findings.firstOrNull()?.name == "Wheat flour"
 
         val alternatives = buildList {
             if (addedSugars.size >= 3) {

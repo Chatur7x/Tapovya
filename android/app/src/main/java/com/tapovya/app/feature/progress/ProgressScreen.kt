@@ -48,6 +48,7 @@ import com.tapovya.app.core.theme.Accent
 import com.tapovya.app.core.theme.Chart2
 import com.tapovya.app.core.theme.Chart3
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -235,6 +236,13 @@ class ProgressViewModel(private val coach: CoachService, private val repo: AppRe
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
+
+    init {
+        viewModelScope.launch {
+            combine(repo.sessionsFlow(), repo.mealsFlow(), repo.skinHairEntriesFlow()) { _, _, _ -> Unit }
+                .collect { load() }
+        }
+    }
 
     fun load() {
         viewModelScope.launch {

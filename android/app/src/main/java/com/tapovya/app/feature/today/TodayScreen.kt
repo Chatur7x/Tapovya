@@ -49,6 +49,7 @@ import com.tapovya.app.core.ui.TapCard
 import com.tapovya.app.core.ui.TapPrimaryButton
 import com.tapovya.app.core.theme.Accent
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -328,6 +329,13 @@ class TodayViewModel(
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
+
+    init {
+        viewModelScope.launch {
+            combine(repo.sessionsFlow(), repo.mealsFlow(), repo.skinHairEntriesFlow()) { _, _, _ -> Unit }
+                .collect { refresh() }
+        }
+    }
 
     fun refresh() {
         viewModelScope.launch {

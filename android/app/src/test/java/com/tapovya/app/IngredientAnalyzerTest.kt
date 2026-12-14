@@ -50,6 +50,14 @@ class IngredientAnalyzerTest {
     }
 
     @Test
+    fun `oats and atta are not called refined grains`() {
+        val oats = IngredientAnalyzer.analyze("oats, sugar, peanuts")
+        val atta = IngredientAnalyzer.analyze("atta, sugar")
+        assertTrue(oats.alternatives.none { it.title.contains("whole-grain", ignoreCase = true) })
+        assertTrue(atta.alternatives.none { it.title.contains("whole-grain", ignoreCase = true) })
+    }
+
+    @Test
     fun `skincare irritants flagged`() {
         val result = IngredientAnalyzer.analyze("water, fragrance, alcohol denat., salicylic acid")
         assertTrue(result.ingredients.any { it.name == "Fragrance" && it.irritant })

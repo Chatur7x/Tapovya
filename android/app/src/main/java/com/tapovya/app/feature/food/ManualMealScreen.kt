@@ -13,12 +13,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -42,10 +47,43 @@ import kotlin.math.roundToInt
 
 /** Manual meal entry: pick catalog foods, set portions, live totals, save as confirmed. */
 @Composable
-fun ManualMealScreen(onDone: () -> Unit) {
+fun ManualMealScreen(onDone: () -> Unit, mealId: String? = null) {
     val repo = koinInject<AppRepository>()
-    val vm: ManualMealViewModel = viewModel(factory = ManualMealViewModel.factory(repo))
+    val vm: ManualMealViewModel = viewModel(key = mealId ?: "new-meal", factory = ManualMealViewModel.factory(repo, mealId))
     val state by vm.state.collectAsState()
+    var showCustom by remember { mutableStateOf(false) }
+    var customName by remember { mutableStateOf("") }
+    var customGrams by remember { mutableStateOf("") }
+    var customKcal by remember { mutableStateOf("") }
+    var customProtein by remember { mutableStateOf("") }
+    var customCarbs by remember { mutableStateOf("") }
+    var customFat by remember { mutableStateOf("") }
+    val customValues = listOf(customGrams, customKcal, customProtein, customCarbs, customFat).map { it.toDoubleOrNull() }
+    val customValid = customName.isNotBlank() && customValues.all { it != null && it.isFinite() && it >= 0.0 } && (customValues[0] ?: 0.0) > 0.0
+
+    if (showCustom) AlertDialog(
+        onDismissRequest = { showCustom = false },
+        title = { Text("Add unlisted food") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Enter values for the portion you ate. These numbers are user supplied.", style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(customName, { customName = it }, label = { Text("Food name") }, singleLine = true)
+                OutlinedTextField(customGrams, { customGrams = it }, label = { Text("Portion (g)") }, singleLine = true)
+                OutlinedTextField(customKcal, { customKcal = it }, label = { Text("Calories (kcal)") }, singleLine = true)
+                OutlinedTextField(customProtein, { customProtein = it }, label = { Text("Protein (g)") }, singleLine = true)
+                OutlinedTextField(customCarbs, { customCarbs = it }, label = { Text("Carbs (g)") }, singleLine = true)
+                OutlinedTextField(customFat, { customFat = it }, label = { Text("Fat (g)") }, singleLine = true)
+            }
+        },
+        confirmButton = { TextButton(onClick = {
+            if (customValid) {
+                vm.addCustomFood(customName.trim(), customValues.map { it!! })
+                showCustom = false
+                customName = ""; customGrams = ""; customKcal = ""; customProtein = ""; customCarbs = ""; customFat = ""
+            }
+        }, enabled = customValid) { Text("Add food") } },
+        dismissButton = { TextButton(onClick = { showCustom = false }) { Text("Cancel") } },
+    )
 
     Column(
         Modifier
@@ -54,8 +92,11 @@ fun ManualMealScreen(onDone: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
-        Text("Add meal manually", style = MaterialTheme.typography.headlineMedium)
-        QuietNote("For times when a photo isn't an option. Everything you enter is user-confirmed data.")
+        Text(if (mealId == null) "Add meal manually" else "Correct meal", style = MaterialTheme.typography.headlineMedium)
+        QuietNote(if (mealId == null) "Everything you enter is user-confirmed data."
+            else "Your corrected meal replaces the old record. All values are estimates you control.")
+        if (state.missing) QuietNote("This meal is no longer available. Return to Food and open another record.")
+        state.error?.let { QuietNote(it) }
 
         Spacer(Modifier.height(16.dp))
 
@@ -81,19 +122,23 @@ fun ManualMealScreen(onDone: () -> Unit) {
         SectionHeader("Foods")
 
         state.selected.forEach { sel ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(sel.name, style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        "${sel.kcal.roundToInt()} kcal • ${sel.portionG.roundToInt()} g",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(sel.name, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "${sel.kcal.roundToInt()} kcal • ${sel.portionG.roundToInt()} g",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(onClick = { vm.removeFood(sel.id) }) { Text("Remove") }
                 }
                 Stepper(
-                    label = "GRAMS ±25",
-                    value = (sel.portionG / 25).toInt(),
+                    label = "PORTION G (±25)",
+                    value = sel.portionG.roundToInt(),
                     onDelta = { d -> vm.adjustPortion(sel.id, d * 25.0) },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -127,27 +172,36 @@ fun ManualMealScreen(onDone: () -> Unit) {
                 Text("+", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
             }
         }
+        TextButton(onClick = { showCustom = true }) { Text("+ Add unlisted food") }
 
         Spacer(Modifier.height(16.dp))
-        SectionHeader("Totals (from reference data)")
+        SectionHeader("Totals (estimates and your entries)")
         Text(
             "${state.totalKcal.roundToInt()} kcal • P ${state.totalProtein.roundToInt()} g • " +
                 "C ${state.totalCarbs.roundToInt()} g • F ${state.totalFat.roundToInt()} g",
             style = MaterialTheme.typography.titleMedium,
         )
 
+        Spacer(Modifier.height(14.dp))
+        OutlinedTextField(
+            value = state.notes,
+            onValueChange = vm::setNotes,
+            label = { Text("Notes (optional)") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
         Spacer(Modifier.height(20.dp))
         TapPrimaryButton(
-            "Save meal",
+            if (mealId == null) "Save meal" else "Save correction",
             onClick = { vm.save(onDone) },
-            enabled = state.selected.isNotEmpty(),
+            enabled = state.loaded && !state.saving && state.selected.isNotEmpty(),
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(24.dp))
     }
 }
 
-class ManualMealViewModel(private val repo: AppRepository) : ViewModel() {
+class ManualMealViewModel(private val repo: AppRepository, private val mealId: String?) : ViewModel() {
 
     data class SelectedFood(
         val id: String,
@@ -165,6 +219,11 @@ class ManualMealViewModel(private val repo: AppRepository) : ViewModel() {
         val search: String = "",
         val searchResults: List<com.tapovya.app.core.model.FoodEntry> = emptyList(),
         val selected: List<SelectedFood> = emptyList(),
+        val notes: String = "",
+        val loaded: Boolean = true,
+        val saving: Boolean = false,
+        val missing: Boolean = false,
+        val error: String? = null,
     ) {
         val totalKcal get() = selected.sumOf { it.kcal }
         val totalProtein get() = selected.sumOf { it.proteinG }
@@ -172,10 +231,30 @@ class ManualMealViewModel(private val repo: AppRepository) : ViewModel() {
         val totalFat get() = selected.sumOf { it.fatG }
     }
 
-    private val _state = MutableStateFlow(UiState(searchResults = Catalog.foods.take(8)))
+    private val _state = MutableStateFlow(UiState(searchResults = Catalog.foods.take(8), loaded = mealId == null))
     val state: StateFlow<UiState> = _state
 
+    private var original: Meal? = null
+
+    init {
+        if (mealId != null) viewModelScope.launch {
+            original = repo.mealById(mealId)
+            _state.value = _state.value.copy(
+                mealType = original?.mealType ?: "lunch",
+                notes = original?.notes.orEmpty(),
+                selected = original?.items?.map { item ->
+                    SelectedFood(item.id, item.foodName, item.portionG, item.kcal,
+                        item.proteinG, item.carbsG, item.fatG, item.foodId)
+                }.orEmpty(),
+                loaded = original != null,
+                missing = original == null,
+            )
+        }
+    }
+
     fun setMealType(t: String) = setState { it.copy(mealType = t) }
+    fun setNotes(notes: String) = setState { it.copy(notes = notes) }
+    fun removeFood(id: String) = setState { it.copy(selected = it.selected.filterNot { food -> food.id == id }) }
     fun setSearch(q: String) = setState {
         it.copy(
             search = q,
@@ -202,17 +281,27 @@ class ManualMealViewModel(private val repo: AppRepository) : ViewModel() {
         }
     }
 
+    fun addCustomFood(name: String, values: List<Double>) {
+        if (name.isBlank() || values.size != 5 || values.any { !it.isFinite() || it < 0.0 } || values[0] <= 0.0) return
+        setState { it.copy(selected = it.selected + SelectedFood(
+            id = repo.newId(), name = name.trim(), portionG = values[0], kcal = values[1],
+            proteinG = values[2], carbsG = values[3], fatG = values[4], foodId = null,
+        )) }
+    }
+
     fun adjustPortion(id: String, deltaG: Double) = setState { s ->
         s.copy(
             selected = s.selected.map { sel ->
-                if (sel.id != id || sel.foodId == null) {
+                if (sel.id != id) {
                     sel
                 } else {
                     val f = Catalog.foods.find { it.id == sel.foodId }
+                    val newPortion = (sel.portionG + deltaG).coerceAtLeast(10.0)
                     if (f == null) {
-                        sel
+                        val ratio = newPortion / sel.portionG
+                        sel.copy(portionG = newPortion, kcal = sel.kcal * ratio,
+                            proteinG = sel.proteinG * ratio, carbsG = sel.carbsG * ratio, fatG = sel.fatG * ratio)
                     } else {
-                        val newPortion = (sel.portionG + deltaG).coerceAtLeast(10.0)
                         val t = NutritionMath.scale(
                             NutritionMath.Per100(f.kcal100g, f.protein100g, f.carbs100g, f.fat100g), newPortion,
                         )
@@ -225,25 +314,32 @@ class ManualMealViewModel(private val repo: AppRepository) : ViewModel() {
 
     fun save(onDone: () -> Unit) {
         viewModelScope.launch {
-            val mealId = repo.newId()
             val s = _state.value
-            repo.upsertMeal(
-                Meal(
-                    id = mealId,
-                    loggedAtEpochMs = System.currentTimeMillis(),
+            if (!s.loaded || s.saving || s.selected.isEmpty()) return@launch
+            _state.value = s.copy(saving = true)
+            val newId = repo.newId()
+            val corrected = Meal(
+                    id = newId,
+                    loggedAtEpochMs = original?.loggedAtEpochMs ?: System.currentTimeMillis(),
                     mealType = s.mealType,
                     status = "confirmed",
-                    source = "manual",
+                    source = original?.source ?: "manual",
+                    photoUri = original?.photoUri,
+                    notes = s.notes.ifBlank { null },
                     items = s.selected.map {
                         MealItem(
-                            id = it.id, mealId = mealId, foodName = it.name, foodId = it.foodId,
+                            id = repo.newId(), mealId = newId, foodName = it.name, foodId = it.foodId,
                             portionG = it.portionG, kcal = it.kcal, proteinG = it.proteinG,
                             carbsG = it.carbsG, fatG = it.fatG, confidence = null, source = "user_confirmed",
                         )
                     },
-                ),
-            )
-            onDone()
+                )
+            try {
+                if (mealId == null) repo.upsertMeal(corrected) else repo.replaceMeal(mealId, corrected)
+                onDone()
+            } catch (_: Exception) {
+                _state.value = _state.value.copy(saving = false, error = "Could not save the meal. Please try again.")
+            }
         }
     }
 
@@ -252,9 +348,9 @@ class ManualMealViewModel(private val repo: AppRepository) : ViewModel() {
     }
 
     companion object {
-        fun factory(repo: AppRepository) = object : androidx.lifecycle.ViewModelProvider.Factory {
+        fun factory(repo: AppRepository, mealId: String? = null) = object : androidx.lifecycle.ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = ManualMealViewModel(repo) as T
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = ManualMealViewModel(repo, mealId) as T
         }
     }
 }
