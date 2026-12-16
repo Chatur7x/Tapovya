@@ -12,9 +12,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -36,6 +38,14 @@ import org.koin.compose.koinInject
 fun SkinHairCaptureScreen(journalType: String, onDone: () -> Unit) {
     val repo = koinInject<AppRepository>()
     var capturedPath by remember { mutableStateOf<String?>(null) }
+    var entrySaved by remember { mutableStateOf(false) }
+    val latestCapturedPath by rememberUpdatedState(capturedPath)
+    val latestEntrySaved by rememberUpdatedState(entrySaved)
+    DisposableEffect(Unit) {
+        onDispose {
+            if (!latestEntrySaved) latestCapturedPath?.takeIf { it.isNotBlank() }?.let(repo::deleteLocalPhoto)
+        }
+    }
     var lighting by remember { mutableStateOf("") }
     var angle by remember { mutableStateOf("front-facing") }
     var notes by remember { mutableStateOf("") }
@@ -124,6 +134,7 @@ fun SkinHairCaptureScreen(journalType: String, onDone: () -> Unit) {
                     )
                     scope.launch {
                         repo.upsertEntry(entry)
+                        entrySaved = true
                         onDone()
                     }
                 },

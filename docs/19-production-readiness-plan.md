@@ -9,6 +9,8 @@ Updated: 2026-12-16. This is a planning and verification note for the Android-fi
 - The unlisted-food form clears on cancel and uses a numeric keyboard. On Pixel, a 150 g custom item with user-entered nutrients was saved, shown in the daily total and detail view, then the temporary meal was deleted. The total returned to zero.
 - The meal camera permission and capture-to-review path worked on Pixel. In offline mode the review is clearly marked as simulated. On the final installed build, backing out of review removed the temporary photo file; the meal was never saved.
 - The Food screen no longer interprets a partial day of logged meals as an unusually low or high full-day intake.
+- Pixel product checks: barcode and OCR camera modes opened; OCR returned to editable text. No real product label or barcode accuracy was measured. Android Back from barcode mode now returns to typed entry on the final installed build.
+- Pixel skin capture reached its detail form. A discarded photo originally remained in private storage; the final installed build removed the temporary file after navigating back. Hair uses the same capture cleanup code, but its camera route has not been separately exercised.
 - Production AI, retailer feeds, billing, server deployment, complete photo backup/restore and cross-device sync remain open. This update is an Android preview improvement, not a production release.
 
 ## Current position

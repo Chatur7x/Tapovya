@@ -3,6 +3,7 @@ package com.tapovya.app.feature.products
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
@@ -61,8 +62,13 @@ fun ProductEntryScreen(
 ) {
     val vm = org.koin.androidx.compose.koinViewModel<ProductEntryViewModel>()
     val state by vm.state.collectAsState()
+    val backFromMode = {
+        if (state.mode == ProductEntryViewModel.Mode.TEXT) onBack()
+        else vm.switchMode(ProductEntryViewModel.Mode.TEXT)
+    }
+    BackHandler(enabled = state.mode != ProductEntryViewModel.Mode.TEXT) { backFromMode() }
 
-    TopBarScaffold(title = "Scan product", onBack = onBack) {
+    TopBarScaffold(title = "Scan product", onBack = backFromMode) {
         Column(
             Modifier
                 .fillMaxSize()
