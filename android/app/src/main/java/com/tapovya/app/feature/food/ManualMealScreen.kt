@@ -25,6 +25,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -58,31 +60,34 @@ fun ManualMealScreen(onDone: () -> Unit, mealId: String? = null) {
     var customProtein by remember { mutableStateOf("") }
     var customCarbs by remember { mutableStateOf("") }
     var customFat by remember { mutableStateOf("") }
+    fun clearCustomForm() {
+        customName = ""; customGrams = ""; customKcal = ""; customProtein = ""; customCarbs = ""; customFat = ""
+    }
     val customValues = listOf(customGrams, customKcal, customProtein, customCarbs, customFat).map { it.toDoubleOrNull() }
     val customValid = customName.isNotBlank() && customValues.all { it != null && it.isFinite() && it >= 0.0 } && (customValues[0] ?: 0.0) > 0.0
 
     if (showCustom) AlertDialog(
-        onDismissRequest = { showCustom = false },
+        onDismissRequest = { showCustom = false; clearCustomForm() },
         title = { Text("Add unlisted food") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Enter values for the portion you ate. These numbers are user supplied.", style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(customName, { customName = it }, label = { Text("Food name") }, singleLine = true)
-                OutlinedTextField(customGrams, { customGrams = it }, label = { Text("Portion (g)") }, singleLine = true)
-                OutlinedTextField(customKcal, { customKcal = it }, label = { Text("Calories (kcal)") }, singleLine = true)
-                OutlinedTextField(customProtein, { customProtein = it }, label = { Text("Protein (g)") }, singleLine = true)
-                OutlinedTextField(customCarbs, { customCarbs = it }, label = { Text("Carbs (g)") }, singleLine = true)
-                OutlinedTextField(customFat, { customFat = it }, label = { Text("Fat (g)") }, singleLine = true)
+                OutlinedTextField(customGrams, { customGrams = it }, label = { Text("Portion (g)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(customKcal, { customKcal = it }, label = { Text("Calories (kcal)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(customProtein, { customProtein = it }, label = { Text("Protein (g)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(customCarbs, { customCarbs = it }, label = { Text("Carbs (g)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                OutlinedTextField(customFat, { customFat = it }, label = { Text("Fat (g)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             }
         },
         confirmButton = { TextButton(onClick = {
             if (customValid) {
                 vm.addCustomFood(customName.trim(), customValues.map { it!! })
                 showCustom = false
-                customName = ""; customGrams = ""; customKcal = ""; customProtein = ""; customCarbs = ""; customFat = ""
+                clearCustomForm()
             }
         }, enabled = customValid) { Text("Add food") } },
-        dismissButton = { TextButton(onClick = { showCustom = false }) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = { showCustom = false; clearCustomForm() }) { Text("Cancel") } },
     )
 
     Column(

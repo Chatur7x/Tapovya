@@ -202,7 +202,7 @@ class AppRepository(
         return File(dir, "${UUID.randomUUID()}.jpg")
     }
 
-    private fun deleteLocalPhoto(uri: String) {
+    fun deleteLocalPhoto(uri: String) {
         val photosRoot = File(context.filesDir, "photos").canonicalFile
         val photo = File(uri.removePrefix("file://")).canonicalFile
         if (photo.path.startsWith(photosRoot.path + File.separator)) photo.delete()

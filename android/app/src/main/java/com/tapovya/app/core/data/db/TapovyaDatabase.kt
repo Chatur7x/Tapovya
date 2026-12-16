@@ -13,7 +13,7 @@ import androidx.room.TypeConverters
         SkinHairEntryEntity::class, CoachMessageEntity::class,
     ],
     version = 1,
-    exportSchema = false,
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class TapovyaDatabase : RoomDatabase() {
@@ -34,7 +34,7 @@ abstract class TapovyaDatabase : RoomDatabase() {
                     context.applicationContext,
                     TapovyaDatabase::class.java,
                     "tapovya.db",
-                ).fallbackToDestructiveMigration().build().also { instance = it }
+                ).build().also { instance = it }
             }
     }
 }

@@ -10,12 +10,12 @@ plugins {
 
 android {
     namespace = "com.tapovya.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.tapovya.app"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 1
         versionName = "0.1.0-preview.1"
         vectorDrawables { useSupportLibrary = true }
@@ -121,3 +121,5 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
 }
+
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }

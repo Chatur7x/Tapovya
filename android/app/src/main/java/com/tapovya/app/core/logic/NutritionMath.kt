@@ -45,9 +45,4 @@ object NutritionMath {
     fun sum(items: List<Totals>): Totals =
         items.fold(Totals(0.0, 0.0, 0.0, 0.0)) { acc, t -> acc + t }
 
-    /** Supportive daily bounds — flags for review, never judgement or restriction encouragement. */
-    fun dailyKcalNotes(totalKcal: Double): List<String> = buildList {
-        if (totalKcal in 1.0..799.0) add("Logged intake is very low today. Consider whether anything is missing.")
-        if (totalKcal > 5000) add("Logged intake is very high today — a portion may need review.")
-    }
 }

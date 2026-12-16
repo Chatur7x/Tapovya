@@ -234,6 +234,12 @@ class MealReviewViewModel(
     private val settings: SettingsStore,
     private val photoPath: String,
 ) : ViewModel() {
+    private var photoSaved = false
+
+    override fun onCleared() {
+        if (!photoSaved && photoPath.isNotBlank()) repo.deleteLocalPhoto(photoPath)
+        super.onCleared()
+    }
 
     data class SelectableCandidate(
         val food: FoodCandidate,
@@ -338,6 +344,7 @@ class MealReviewViewModel(
                     items = items,
                 ),
             )
+            photoSaved = true
             onDone()
         }
     }

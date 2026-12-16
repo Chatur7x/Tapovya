@@ -86,7 +86,7 @@ fun FoodHomeScreen(
                             style = MaterialTheme.typography.displaySmall,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
-                        QuietNote("Estimated from meals you confirmed")
+                        QuietNote("Estimated from meals logged here; this may not be your full-day intake.")
                         Spacer(Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             StatBlock("Protein g", "${state.todayProtein.roundToInt()}", modifier = Modifier.weight(1f))
@@ -95,7 +95,6 @@ fun FoodHomeScreen(
                         }
                         Spacer(Modifier.height(12.dp))
                         QuietNote("Reference values are approximate. Edit every photo suggestion before saving.")
-                        state.dailyNotes.forEach { QuietNote(it) }
                     }
                 }
             }
@@ -190,7 +189,6 @@ class FoodViewModel(private val repo: AppRepository, private val coach: CoachSer
         val todayCarbs: Double = 0.0,
         val todayFat: Double = 0.0,
         val recentMeals: List<Meal> = emptyList(),
-        val dailyNotes: List<String> = emptyList(),
     )
 
     private val _state = MutableStateFlow(UiState())
@@ -215,7 +213,6 @@ class FoodViewModel(private val repo: AppRepository, private val coach: CoachSer
             todayCarbs = totals.carbsG,
             todayFat = totals.fatG,
             recentMeals = allMeals,
-            dailyNotes = NutritionMath.dailyKcalNotes(totals.kcal),
         )
     }
 

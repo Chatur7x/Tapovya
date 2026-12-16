@@ -1,6 +1,15 @@
 # Tapovya: feature status and production readiness
 
-Updated: 2026-12-14. This is a planning and verification note for the Android-first release. See [verified limits](implementation/limitations.md) for the evidence behind the current status. A passing build does not mean a feature has passed a physical-device test.
+Updated: 2026-12-16. This is a planning and verification note for the Android-first release. See [verified limits](implementation/limitations.md) for the evidence behind the current status. A passing build does not mean a feature has passed a physical-device test.
+
+## December 16 implementation and Pixel checks
+
+- The app now compiles and targets Android API 36 using Android Gradle Plugin 8.10.1 and Gradle 8.11.1. The debug build installed in place on Pixel 8a without clearing demo records.
+- Room no longer uses destructive migration fallback; the version 1 schema is exported to source control. A future schema change must include and test an explicit migration.
+- The unlisted-food form clears on cancel and uses a numeric keyboard. On Pixel, a 150 g custom item with user-entered nutrients was saved, shown in the daily total and detail view, then the temporary meal was deleted. The total returned to zero.
+- The meal camera permission and capture-to-review path worked on Pixel. In offline mode the review is clearly marked as simulated. On the final installed build, backing out of review removed the temporary photo file; the meal was never saved.
+- The Food screen no longer interprets a partial day of logged meals as an unusually low or high full-day intake.
+- Production AI, retailer feeds, billing, server deployment, complete photo backup/restore and cross-device sync remain open. This update is an Android preview improvement, not a production release.
 
 ## Current position
 

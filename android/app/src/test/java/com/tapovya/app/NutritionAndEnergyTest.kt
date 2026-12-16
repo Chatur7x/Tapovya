@@ -67,13 +67,6 @@ class NutritionMathTest {
     }
 
     @Test
-    fun `daily bounds are supportive not judgmental`() {
-        assertEquals(1, NutritionMath.dailyKcalNotes(500.0).size)
-        assertEquals(1, NutritionMath.dailyKcalNotes(6000.0).size)
-        assertTrue(NutritionMath.dailyKcalNotes(2000.0).isEmpty())
-    }
-
-    @Test
     fun `sum aggregates multiple items`() {
         val total = NutritionMath.sum(
             listOf(
